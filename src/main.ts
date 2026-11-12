@@ -1,10 +1,13 @@
 import './styles.css';
 import { GRID_COLUMNS, GRID_ROWS } from './config';
 import { Grid } from './core/grid';
+import { PATTERNS } from './core/patterns/library';
 import { Simulation } from './core/simulation';
 import { attachPainting } from './input/painting';
+import { PlacementMode, attachPlacement } from './input/placement';
 import { GridRenderer } from './render/gridRenderer';
 import { attachControls, queryControls } from './ui/controls';
+import { attachPatternPicker } from './ui/patternPicker';
 
 function start(): void {
   const canvas = document.getElementById('grid-canvas');
@@ -16,6 +19,7 @@ function start(): void {
   const simulation = new Simulation(new Grid(GRID_COLUMNS, GRID_ROWS));
   const renderer = new GridRenderer(canvas, simulation.grid);
   const controls = queryControls();
+  const placement = new PlacementMode(simulation.grid);
 
   // Coalesce repeated changes (pointer events, resizes, generations) into one frame.
   // While colors are still easing, keep requesting frames until they settle.
@@ -23,7 +27,7 @@ function start(): void {
   const renderFrame = (now: number): void => {
     frameRequested = false;
     const periodMs = 1000 / Number(controls.speed.value);
-    if (renderer.render(simulation.generation, periodMs, now)) requestRender();
+    if (renderer.render(simulation.generation, periodMs, now, placement.ghostCells())) requestRender();
   };
   const requestRender = (): void => {
     if (frameRequested) return;
@@ -31,7 +35,20 @@ function start(): void {
     requestAnimationFrame(renderFrame);
   };
 
-  attachPainting(canvas, simulation.grid, renderer, requestRender);
+  // While a pattern is chosen, the canvas stamps it instead of painting cells.
+  attachPainting(canvas, simulation.grid, renderer, requestRender, () => !placement.active);
+  attachPlacement(canvas, placement, renderer, requestRender);
+  const picker = attachPatternPicker(PATTERNS, (pattern) => {
+    if (pattern) placement.choose(pattern);
+    else placement.exit();
+    requestRender();
+  });
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !placement.active) return;
+    placement.exit();
+    picker.setSelected(null);
+    requestRender();
+  });
   attachControls(controls, simulation, requestRender);
   // Fires once on start and again whenever the container changes size.
   new ResizeObserver(() => {

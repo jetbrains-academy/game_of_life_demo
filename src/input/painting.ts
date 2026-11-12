@@ -6,19 +6,23 @@ import type { GridRenderer } from '../render/gridRenderer';
  * Click-and-drag painting. The cell pressed first decides the stroke: if it was
  * dead, the stroke brings cells to life; if it was alive, the stroke kills them.
  * Every cell the pointer crosses during the stroke takes that value.
+ *
+ * `canPaint` lets another mode (pattern placement) take over the canvas: while it
+ * returns false, presses are ignored.
  */
 export function attachPainting(
   canvas: HTMLCanvasElement,
   grid: Grid,
   renderer: GridRenderer,
   onChange: () => void,
+  canPaint: () => boolean = () => true,
 ): void {
   let activePointer: number | null = null;
   let strokeAlive = true;
   let lastCell: Cell | null = null;
 
   canvas.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || !canPaint()) return;
     const cell = renderer.cellAt(event.clientX, event.clientY);
     if (!grid.inBounds(cell.x, cell.y)) return;
 

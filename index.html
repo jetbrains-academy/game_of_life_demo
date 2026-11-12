@@ -25,8 +25,16 @@
             <span id="speed-label" class="w-16 tabular-nums text-text-primary">10 gen/s</span>
           </label>
         </div>
-        <div id="grid-container" class="relative h-[70vh] w-[min(90vw,1200px)]">
-          <canvas id="grid-canvas" class="absolute inset-0 h-full w-full cursor-crosshair touch-none rounded-md"></canvas>
+        <div class="flex h-[70vh] w-[min(94vw,1400px)] gap-4">
+          <div id="grid-container" class="relative h-full min-w-0 flex-1">
+            <canvas id="grid-canvas" class="absolute inset-0 h-full w-full cursor-crosshair touch-none rounded-md"></canvas>
+          </div>
+          <aside id="pattern-library" class="flex h-full w-64 shrink-0 flex-col gap-4 overflow-y-auto rounded-md border border-panel-border p-3">
+            <div class="flex items-center gap-3">
+              <span class="text-xs uppercase tracking-wide text-text-muted">Tool</span>
+              <button id="draw-mode" type="button" class="rounded-md border border-panel-border px-3 py-1.5 text-sm text-text-primary transition-colors hover:bg-panel-border aria-pressed:border-cell-alive aria-pressed:text-cell-alive">Draw</button>
+            </div>
+          </aside>
         </div>
       </div>
     </main>

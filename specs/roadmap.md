@@ -52,7 +52,7 @@ Each phase covers one feature and ends with a "Done when" check. Phases are deli
 
 **Milestones:**
 
-- [ ] Library of preset patterns (e.g. glider, blinker, pulsar, gosper glider gun) stored as data.
-- [ ] UI to pick a pattern and place it on the grid at the cursor, with rotation support if practical.
+- [x] Library of preset patterns (e.g. glider, blinker, pulsar, gosper glider gun) stored as data.
+- [x] UI to pick a pattern and place it on the grid at the cursor, with rotation support if practical.
 
 **Done when:** each preset places correctly and runs as expected.

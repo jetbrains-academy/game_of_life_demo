@@ -6,6 +6,8 @@ import { readTheme, type Theme } from './theme';
 const CELL_INSET_RATIO = 0.15;
 /** Glow radius, as a fraction of the cell size. */
 const GLOW_RATIO = 0.6;
+/** Opacity of the placement ghost, drawn under the pointer in pattern mode. */
+const GHOST_ALPHA = 0.35;
 
 /**
  * Draws the grid on a canvas. Reads game state and never mutates it.
@@ -67,9 +69,10 @@ export class GridRenderer {
 
   /**
    * Draws one frame. `generation` and `periodMs` come from the simulation and its
-   * speed. Returns true while colors are still easing, so the caller keeps requesting frames.
+   * speed. `ghost` lists cells to show as a translucent preview on top of the board.
+   * Returns true while colors are still easing, so the caller keeps requesting frames.
    */
-  render(generation: number, periodMs: number, now: number): boolean {
+  render(generation: number, periodMs: number, now: number, ghost: readonly Cell[] = []): boolean {
     this.updateTargets(generation, periodMs, now);
     const t = this.progress(now);
 
@@ -117,6 +120,14 @@ export class GridRenderer {
       }
     }
     ctx.shadowBlur = 0;
+
+    if (ghost.length > 0) {
+      const [red, green, blue] = this.theme.ageStops[0];
+      ctx.fillStyle = rgba(red, green, blue, GHOST_ALPHA);
+      for (const cell of ghost) {
+        ctx.fillRect(originX + cell.x * cellSize + inset, originY + cell.y * cellSize + inset, size, size);
+      }
+    }
 
     return t < 1;
   }
