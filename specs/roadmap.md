@@ -93,7 +93,7 @@ Each phase covers one feature and ends with a "Done when" check. Phases are deli
 
 **Milestones:**
 
-- [ ] Pure, testable randomize function with an injectable random source; density defined once in `src/config.ts`.
-- [ ] Randomize button in the toolbar next to Clear, using the existing button style.
+- [x] Pure, testable randomize function with an injectable random source; density defined once in `src/config.ts`.
+- [x] Randomize button in the toolbar next to Clear, using the existing button style.
 
 **Done when:** pressing Randomize adds roughly 20% live cells among the empty ones, keeps existing cells, and works under every ruleset.

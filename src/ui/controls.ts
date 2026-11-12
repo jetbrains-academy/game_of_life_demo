@@ -1,5 +1,6 @@
-import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN } from '../config';
+import { RANDOM_DENSITY, SPEED_DEFAULT, SPEED_MAX, SPEED_MIN } from '../config';
 import { CONWAY_LIFE, RULESETS, rulesetLabel, type Ruleset } from '../core/ruleset';
+import { randomize } from '../core/randomize';
 import type { Simulation } from '../core/simulation';
 
 /** The DOM elements the simulation controls read and update. */
@@ -8,6 +9,7 @@ export interface ControlElements {
   step: HTMLButtonElement;
   reset: HTMLButtonElement;
   clear: HTMLButtonElement;
+  randomize: HTMLButtonElement;
   speed: HTMLInputElement;
   speedLabel: HTMLElement;
   generation: HTMLElement;
@@ -21,6 +23,7 @@ export function queryControls(): ControlElements {
     step: required('step', HTMLButtonElement),
     reset: required('reset', HTMLButtonElement),
     clear: required('clear', HTMLButtonElement),
+    randomize: required('randomize', HTMLButtonElement),
     speed: required('speed', HTMLInputElement),
     speedLabel: required('speed-label', HTMLElement),
     generation: required('generation', HTMLElement),
@@ -112,6 +115,12 @@ export function attachControls(
   elements.clear.addEventListener('click', () => {
     stop();
     simulation.clear();
+    refresh();
+  });
+
+  // Adds life on top of the board. Does not pause, and the generation and Reset snapshot are untouched.
+  elements.randomize.addEventListener('click', () => {
+    randomize(simulation.grid, RANDOM_DENSITY);
     refresh();
   });
 

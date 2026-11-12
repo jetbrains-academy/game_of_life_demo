@@ -6,3 +6,6 @@ export const GRID_ROWS = 70;
 export const SPEED_MIN = 1;
 export const SPEED_MAX = 30;
 export const SPEED_DEFAULT = 10;
+
+/** Chance that an empty cell becomes alive when Randomize is pressed. */
+export const RANDOM_DENSITY = 0.2;
