@@ -108,3 +108,35 @@ describe('PlacementMode', () => {
     expect(liveKeys(grid)).toEqual([]);
   });
 });
+
+describe('PlacementMode.retain', () => {
+  it('keeps the chosen pattern when the list still offers it', () => {
+    const mode = new PlacementMode(new Grid(10, 10));
+    const glider = presetById('glider');
+    mode.choose(glider);
+    expect(mode.retain([presetById('block'), glider])).toBe(true);
+    expect(mode.pattern).toBe(glider);
+  });
+
+  it('exits when the chosen pattern is not in the list, and forgets the hover', () => {
+    const mode = new PlacementMode(new Grid(10, 10));
+    mode.choose(presetById('glider'));
+    mode.setHover({ x: 5, y: 5 });
+    expect(mode.retain([presetById('block')])).toBe(false);
+    expect(mode.active).toBe(false);
+    expect(mode.ghostCells()).toEqual([]);
+  });
+
+  it('exits for an empty list', () => {
+    const mode = new PlacementMode(new Grid(10, 10));
+    mode.choose(presetById('glider'));
+    expect(mode.retain([])).toBe(false);
+    expect(mode.pattern).toBeNull();
+  });
+
+  it('does nothing when no pattern is chosen', () => {
+    const mode = new PlacementMode(new Grid(10, 10));
+    expect(mode.retain([presetById('glider')])).toBe(false);
+    expect(mode.active).toBe(false);
+  });
+});

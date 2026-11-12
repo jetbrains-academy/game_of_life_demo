@@ -1,5 +1,5 @@
 import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN } from '../config';
-import { CONWAY_LIFE, RULESETS, rulesetLabel } from '../core/ruleset';
+import { CONWAY_LIFE, RULESETS, rulesetLabel, type Ruleset } from '../core/ruleset';
 import type { Simulation } from '../core/simulation';
 
 /** The DOM elements the simulation controls read and update. */
@@ -36,12 +36,14 @@ function required<T extends HTMLElement>(id: string, expected: { new (): T }): T
 
 /**
  * Wires the toolbar to the simulation. Owns the run state and the timer, and
- * calls `onChange` after every change so the canvas can redraw.
+ * calls `onChange` after every change so the canvas can redraw. `onRulesetChange`
+ * runs when the user picks another ruleset, before the redraw.
  */
 export function attachControls(
   elements: ControlElements,
   simulation: Simulation,
   onChange: () => void,
+  onRulesetChange?: (ruleset: Ruleset) => void,
 ): void {
   let running = false;
   let timerId: number | null = null;
@@ -121,7 +123,10 @@ export function attachControls(
   // Only the rules change: the board, the timer, and the generation are left alone.
   elements.ruleset.addEventListener('change', () => {
     const chosen = RULESETS.find((ruleset) => ruleset.id === elements.ruleset.value);
-    if (chosen) simulation.ruleset = chosen;
+    if (chosen) {
+      simulation.ruleset = chosen;
+      onRulesetChange?.(chosen);
+    }
     refresh();
   });
 

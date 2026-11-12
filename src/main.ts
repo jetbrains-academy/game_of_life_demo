@@ -1,7 +1,7 @@
 import './styles.css';
 import { GRID_COLUMNS, GRID_ROWS } from './config';
 import { Grid } from './core/grid';
-import { PATTERNS } from './core/patterns/library';
+import { patternsFor } from './core/patterns/rulesetLibrary';
 import { Simulation } from './core/simulation';
 import { attachPainting } from './input/painting';
 import { PlacementMode, attachPlacement } from './input/placement';
@@ -38,7 +38,7 @@ function start(): void {
   // While a pattern is chosen, the canvas stamps it instead of painting cells.
   attachPainting(canvas, simulation.grid, renderer, requestRender, () => !placement.active);
   attachPlacement(canvas, placement, renderer, requestRender);
-  const picker = attachPatternPicker(PATTERNS, (pattern) => {
+  const picker = attachPatternPicker(patternsFor(simulation.ruleset), (pattern) => {
     if (pattern) placement.choose(pattern);
     else placement.exit();
     requestRender();
@@ -49,7 +49,13 @@ function start(): void {
     picker.setSelected(null);
     requestRender();
   });
-  attachControls(controls, simulation, requestRender);
+  // Each ruleset has its own patterns. A chosen pattern the new list lacks is dropped.
+  attachControls(controls, simulation, requestRender, (ruleset) => {
+    const patterns = patternsFor(ruleset);
+    picker.setPatterns(patterns);
+    placement.retain(patterns);
+    picker.setSelected(placement.pattern);
+  });
   // Fires once on start and again whenever the container changes size.
   new ResizeObserver(() => {
     renderer.resize();

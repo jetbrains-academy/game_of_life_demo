@@ -34,6 +34,16 @@ export class PlacementMode {
     this.hover = null;
   }
 
+  /**
+   * Keeps the chosen pattern only if the list still offers it (matched by id).
+   * Otherwise leaves pattern mode. Returns whether pattern mode is still active.
+   */
+  retain(available: readonly Pattern[]): boolean {
+    const chosen = this.chosen;
+    if (chosen && !available.some((pattern) => pattern.id === chosen.id)) this.exit();
+    return this.active;
+  }
+
   setHover(cell: Cell | null): void {
     this.hover = cell;
   }

@@ -2,10 +2,18 @@ import type { Cell } from '../grid';
 import type { PatternShape } from './pattern';
 import { parseRle } from './rle';
 
-export type PatternKind = 'still life' | 'oscillator' | 'spaceship' | 'gun' | 'methuselah' | 'puffer';
+export type PatternKind =
+  | 'still life'
+  | 'oscillator'
+  | 'spaceship'
+  | 'gun'
+  | 'methuselah'
+  | 'puffer'
+  | 'replicator'
+  | 'grower';
 export type SizeClass = 'small' | 'medium' | 'large';
 
-interface PatternSource {
+export interface PatternSource {
   id: string;
   name: string;
   kind: PatternKind;
@@ -152,8 +160,13 @@ const SOURCES: readonly PatternSource[] = [
   },
 ];
 
-/** Every preset pattern, parsed once at load time. */
-export const PATTERNS: readonly Pattern[] = SOURCES.map(({ rle, ...meta }) => ({
-  ...meta,
-  ...parseRle(rle),
-}));
+/** Parses RLE sources into library entries. */
+export function buildPatterns(sources: readonly PatternSource[]): readonly Pattern[] {
+  return sources.map(({ rle, ...meta }) => ({
+    ...meta,
+    ...parseRle(rle),
+  }));
+}
+
+/** Conway's Life presets, parsed once at load time. Other rulesets are in `rulesetLibrary.ts`. */
+export const PATTERNS: readonly Pattern[] = buildPatterns(SOURCES);

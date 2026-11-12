@@ -20,6 +20,8 @@ const DRAW_CLASS =
 export interface PatternPicker {
   /** Highlights the given pattern, or Draw when null. */
   setSelected(pattern: Pattern | null): void;
+  /** Replaces the tiles with the given list, or a "No known patterns" note when it is empty. */
+  setPatterns(patterns: readonly Pattern[]): void;
 }
 
 /**
@@ -41,6 +43,8 @@ export function attachPatternPicker(
 
   // Keyed by pattern id; the Draw button uses null.
   const buttons = new Map<string | null, HTMLButtonElement>([[null, drawButton]]);
+  // Everything built for the current list, so it can be removed when the list changes.
+  let built: HTMLElement[] = [];
 
   const highlight = (id: string | null): void => {
     for (const [key, button] of buttons) {
@@ -56,44 +60,67 @@ export function attachPatternPicker(
   drawButton.addEventListener('click', () => choose(null));
 
   const thumbnailColor = readTheme().ageStops[0];
-  for (const size of SIZE_ORDER) {
-    const group = patterns.filter((pattern) => pattern.size === size);
-    if (group.length === 0) continue;
 
-    const section = document.createElement('section');
-    section.className = 'flex flex-col gap-2';
-
-    const heading = document.createElement('h2');
-    heading.className = 'text-xs uppercase tracking-wide text-text-muted';
-    heading.textContent = SIZE_LABEL[size];
-
-    const tiles = document.createElement('div');
-    tiles.className = 'grid grid-cols-2 gap-2';
-
-    for (const pattern of group) {
-      const tile = document.createElement('button');
-      tile.type = 'button';
-      tile.className = TILE_CLASS;
-      tile.title = `${pattern.name}: ${pattern.kind}, ${pattern.width} x ${pattern.height}`;
-
-      const canvas = document.createElement('canvas');
-      canvas.setAttribute('aria-hidden', 'true');
-      drawThumbnail(canvas, pattern, THUMBNAIL_SIZE, thumbnailColor);
-
-      const name = document.createElement('span');
-      name.className = 'max-w-full break-words';
-      name.textContent = pattern.name;
-
-      tile.append(canvas, name);
-      tile.addEventListener('click', () => choose(pattern));
-      buttons.set(pattern.id, tile);
-      tiles.append(tile);
+  const build = (list: readonly Pattern[]): void => {
+    if (list.length === 0) {
+      const note = document.createElement('p');
+      note.className = 'text-xs text-text-muted';
+      note.textContent = 'No known patterns';
+      container.append(note);
+      built.push(note);
+      return;
     }
 
-    section.append(heading, tiles);
-    container.append(section);
-  }
+    for (const size of SIZE_ORDER) {
+      const group = list.filter((pattern) => pattern.size === size);
+      if (group.length === 0) continue;
 
+      const section = document.createElement('section');
+      section.className = 'flex flex-col gap-2';
+
+      const heading = document.createElement('h2');
+      heading.className = 'text-xs uppercase tracking-wide text-text-muted';
+      heading.textContent = SIZE_LABEL[size];
+
+      const tiles = document.createElement('div');
+      tiles.className = 'grid grid-cols-2 gap-2';
+
+      for (const pattern of group) {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = TILE_CLASS;
+        tile.title = `${pattern.name}: ${pattern.kind}, ${pattern.width} x ${pattern.height}`;
+
+        const canvas = document.createElement('canvas');
+        canvas.setAttribute('aria-hidden', 'true');
+        drawThumbnail(canvas, pattern, THUMBNAIL_SIZE, thumbnailColor);
+
+        const name = document.createElement('span');
+        name.className = 'max-w-full break-words';
+        name.textContent = pattern.name;
+
+        tile.append(canvas, name);
+        tile.addEventListener('click', () => choose(pattern));
+        buttons.set(pattern.id, tile);
+        tiles.append(tile);
+      }
+
+      section.append(heading, tiles);
+      container.append(section);
+      built.push(section);
+    }
+  };
+
+  build(patterns);
   highlight(null);
-  return { setSelected: (pattern) => highlight(pattern?.id ?? null) };
+  return {
+    setSelected: (pattern) => highlight(pattern?.id ?? null),
+    setPatterns: (list) => {
+      for (const element of built) element.remove();
+      built = [];
+      for (const id of [...buttons.keys()]) if (id !== null) buttons.delete(id);
+      build(list);
+      highlight(null);
+    },
+  };
 }

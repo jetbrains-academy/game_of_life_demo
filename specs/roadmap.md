@@ -81,9 +81,9 @@ Each phase covers one feature and ends with a "Done when" check. Phases are deli
 
 **Milestones:**
 
-- [ ] Pattern library keyed by ruleset; existing patterns moved under Conway's Life.
-- [ ] Interesting patterns added for the other rulesets, each with a test that simulates it under its own rules and checks its period/displacement.
-- [ ] Sidebar rebuilds when the ruleset changes, shows a "No known patterns" message when the list is empty, and cancels placement mode if the chosen pattern is not available any more.
+- [x] Pattern library keyed by ruleset; existing patterns moved under Conway's Life.
+- [x] Interesting patterns added for the other rulesets, each with a test that simulates it under its own rules and checks its period/displacement.
+- [x] Sidebar rebuilds when the ruleset changes, shows a "No known patterns" message when the list is empty, and cancels placement mode if the chosen pattern is not available any more.
 
 **Done when:** switching rulesets changes the pattern list, every listed pattern behaves as described when placed, and rulesets without patterns show the message.
 
