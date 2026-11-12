@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Grid } from './grid';
 import { NEWBORN_AGE } from './lifecycle';
+import { CONWAY_LIFE, RULESETS } from './ruleset';
 import { Simulation } from './simulation';
 import { GLIDER, boardToRows, placeRows } from './testing';
 
@@ -128,5 +129,41 @@ describe('Simulation lifecycle', () => {
     sim.reset();
 
     expect(sim.grid.ageOf(2, 2)).toBe(NEWBORN_AGE);
+  });
+});
+
+describe('Simulation ruleset', () => {
+  const seeds = RULESETS.find((r) => r.id === 'seeds') ?? CONWAY_LIFE;
+
+  it('starts with Conway\'s Life', () => {
+    expect(new Simulation(new Grid(5, 5)).ruleset).toBe(CONWAY_LIFE);
+  });
+
+  it('keeps the board and the generation when the ruleset changes, then applies the new rules', () => {
+    const block = new Grid(6, 6);
+    placeRows(block, ['##', '##'], 2, 2);
+    const sim = new Simulation(block);
+    sim.advance();
+    const before = boardToRows(sim.grid);
+
+    sim.ruleset = seeds;
+
+    expect(sim.generation).toBe(1);
+    expect(boardToRows(sim.grid)).toEqual(before);
+    sim.advance();
+    expect(sim.grid.isAlive(2, 2)).toBe(false);
+    expect(sim.generation).toBe(2);
+  });
+
+  it('keeps the chosen ruleset through Reset and Clear', () => {
+    const sim = simulationWithGlider();
+    sim.ruleset = seeds;
+    sim.advance();
+
+    sim.reset();
+    expect(sim.ruleset).toBe(seeds);
+
+    sim.clear();
+    expect(sim.ruleset).toBe(seeds);
   });
 });

@@ -1,4 +1,5 @@
 import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN } from '../config';
+import { CONWAY_LIFE, RULESETS, rulesetLabel } from '../core/ruleset';
 import type { Simulation } from '../core/simulation';
 
 /** The DOM elements the simulation controls read and update. */
@@ -10,6 +11,7 @@ export interface ControlElements {
   speed: HTMLInputElement;
   speedLabel: HTMLElement;
   generation: HTMLElement;
+  ruleset: HTMLSelectElement;
 }
 
 /** Looks up the simulation controls in index.html. Throws if any are missing. */
@@ -22,6 +24,7 @@ export function queryControls(): ControlElements {
     speed: required('speed', HTMLInputElement),
     speedLabel: required('speed-label', HTMLElement),
     generation: required('generation', HTMLElement),
+    ruleset: required('ruleset', HTMLSelectElement),
   };
 }
 
@@ -46,6 +49,11 @@ export function attachControls(
   elements.speed.min = String(SPEED_MIN);
   elements.speed.max = String(SPEED_MAX);
   elements.speed.value = String(SPEED_DEFAULT);
+
+  for (const ruleset of RULESETS) {
+    elements.ruleset.add(new Option(rulesetLabel(ruleset), ruleset.id));
+  }
+  elements.ruleset.value = CONWAY_LIFE.id;
 
   const stopTimer = (): void => {
     if (timerId === null) return;
@@ -107,6 +115,13 @@ export function attachControls(
 
   elements.speed.addEventListener('input', () => {
     if (running) startTimer();
+    refresh();
+  });
+
+  // Only the rules change: the board, the timer, and the generation are left alone.
+  elements.ruleset.addEventListener('change', () => {
+    const chosen = RULESETS.find((ruleset) => ruleset.id === elements.ruleset.value);
+    if (chosen) simulation.ruleset = chosen;
     refresh();
   });
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Grid } from './grid';
 import { NEWBORN_AGE } from './lifecycle';
 import { step } from './rules';
+import { RULESETS } from './ruleset';
 import { GLIDER, boardToRows, placeRows } from './testing';
 
 function board(width: number, height: number, rows: string[], originX = 0, originY = 0): Grid {
@@ -121,5 +122,78 @@ describe('step lifecycle', () => {
     expect(vertical.isAlive(2, 1)).toBe(true);
     expect(vertical.ageOf(2, 1)).toBe(NEWBORN_AGE);
     expect(vertical.visibleAlpha(2, 1)).toBe(1);
+  });
+});
+
+describe('step with a ruleset', () => {
+  // The roadmap's notation, written out here so the data in ruleset.ts is checked against it.
+  const NOTATION: Record<string, string> = {
+    conway: 'B3/S23',
+    highlife: 'B36/S23',
+    seeds: 'B2/S',
+    'day-and-night': 'B3678/S34678',
+    diamoeba: 'B35678/S5678',
+    replicator: 'B1357/S1357',
+    annealing: 'B4678/S35678',
+    maze: 'B3/S12345',
+  };
+  const digits = (text: string): number[] => [...text].map(Number);
+  const NEIGHBOURS: Array<[number, number]> = [
+    [1, 1], [2, 1], [3, 1], [1, 2], [3, 2], [1, 3], [2, 3], [3, 3],
+  ];
+  const byId = (id: string) => {
+    const ruleset = RULESETS.find((r) => r.id === id);
+    if (!ruleset) throw new Error(`no ruleset ${id}`);
+    return ruleset;
+  };
+
+  const cases = Object.entries(NOTATION).flatMap(([id, notation]) => {
+    const [birthText = '', survivalText = ''] = notation.slice(1).split('/S');
+    const birth = digits(birthText);
+    const survival = digits(survivalText);
+    return [true, false].flatMap((alive) =>
+      Array.from({ length: 9 }, (_, neighbours) => ({
+        id,
+        alive,
+        neighbours,
+        expected: (alive ? survival : birth).includes(neighbours),
+      })),
+    );
+  });
+
+  it.each(cases)(
+    '$id: alive=$alive with $neighbours neighbours -> alive=$expected',
+    ({ id, alive, neighbours, expected }) => {
+      const grid = new Grid(5, 5);
+      grid.setAlive(2, 2, alive);
+      for (const [x, y] of NEIGHBOURS.slice(0, neighbours)) grid.setAlive(x, y, true);
+
+      expect(step(grid, byId(id)).isAlive(2, 2)).toBe(expected);
+    },
+  );
+
+  it('uses Conway\'s rules when no ruleset is given', () => {
+    const start = board(10, 10, GLIDER, 1, 1);
+    expect(boardToRows(step(start))).toEqual(boardToRows(step(start, byId('conway'))));
+  });
+
+  it('evolves the same shape differently: a block stays under Conway and dies under Seeds', () => {
+    const block = board(6, 6, ['##', '##'], 2, 2);
+    expect(step(block, byId('conway')).isAlive(2, 2)).toBe(true);
+    expect(step(block, byId('seeds')).isAlive(2, 2)).toBe(false);
+  });
+
+  it('turns a single cell into a ring of eight under Replicator', () => {
+    const lone = board(7, 7, ['#'], 3, 3);
+    const expected = board(7, 7, ['###', '#.#', '###'], 2, 2);
+    expect(boardToRows(step(lone, byId('replicator')))).toEqual(boardToRows(expected));
+  });
+
+  it('gives birth to a cell with 6 neighbours under HighLife but not under Conway', () => {
+    const grid = new Grid(5, 5);
+    for (const [x, y] of NEIGHBOURS.slice(0, 6)) grid.setAlive(x, y, true);
+
+    expect(step(grid, byId('highlife')).isAlive(2, 2)).toBe(true);
+    expect(step(grid, byId('conway')).isAlive(2, 2)).toBe(false);
   });
 });

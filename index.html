@@ -19,6 +19,10 @@
           <button id="reset" type="button" class="rounded-md border border-panel-border px-3 py-1.5 text-sm text-text-primary transition-colors hover:bg-panel-border disabled:cursor-not-allowed disabled:opacity-40">Reset</button>
           <button id="clear" type="button" class="rounded-md border border-panel-border px-3 py-1.5 text-sm text-text-primary transition-colors hover:bg-panel-border disabled:cursor-not-allowed disabled:opacity-40">Clear</button>
           <p class="text-sm text-text-muted">Generation <span id="generation" class="tabular-nums text-text-primary">0</span></p>
+          <label class="flex items-center gap-2 text-sm text-text-muted">
+            <span>Ruleset</span>
+            <select id="ruleset" class="rounded-md border border-panel-border bg-panel px-2 py-1.5 text-sm text-text-primary transition-colors hover:bg-panel-border focus:border-cell-alive focus:outline-none"></select>
+          </label>
           <label class="ml-auto flex items-center gap-3 text-sm text-text-muted">
             <span>Speed</span>
             <input id="speed" type="range" class="w-32 accent-cell-alive" />

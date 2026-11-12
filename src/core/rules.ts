@@ -1,15 +1,17 @@
 import { Grid } from './grid';
 import { nextState } from './lifecycle';
+import { CONWAY_LIFE, willBeAlive, type Ruleset } from './ruleset';
 
 /** Smallest board side for which wrap-around neighbours are all distinct cells. */
 const MIN_TORUS_SIDE = 3;
 
 /**
- * Advances the board by one generation under Conway's rules. Edges wrap around
+ * Advances the board by one generation under the given ruleset (Conway's Life by
+ * default). Edges wrap around
  * (torus), so a pattern that leaves one side re-enters from the opposite side.
  * Returns a new grid; the input is not modified.
  */
-export function step(grid: Grid): Grid {
+export function step(grid: Grid, ruleset: Ruleset = CONWAY_LIFE): Grid {
   if (grid.width < MIN_TORUS_SIDE || grid.height < MIN_TORUS_SIDE) {
     throw new RangeError(
       `Boards must be at least ${MIN_TORUS_SIDE}x${MIN_TORUS_SIDE} to wrap, got ${grid.width}x${grid.height}`,
@@ -21,8 +23,7 @@ export function step(grid: Grid): Grid {
     for (let x = 0; x < grid.width; x++) {
       const neighbours = countLiveNeighbours(grid, x, y);
       const alive = grid.isAlive(x, y);
-      // Birth on exactly 3; survival on 2 or 3; everything else is dead.
-      const aliveNext = neighbours === 3 || (alive && neighbours === 2);
+      const aliveNext = willBeAlive(ruleset, alive, neighbours);
       next.setState(x, y, nextState(grid.stateAt(x, y), aliveNext));
     }
   }

@@ -1,5 +1,6 @@
 import { Grid } from './grid';
 import { step } from './rules';
+import { CONWAY_LIFE, type Ruleset } from './ruleset';
 
 /**
  * The board plus its generation count, with the Reset snapshot.
@@ -10,9 +11,15 @@ export class Simulation {
   readonly grid: Grid;
   private _generation = 0;
   private snapshot: Grid | null = null;
+  /**
+   * The rules used by `advance`. A setting like speed, not part of the Reset
+   * snapshot: Reset and Clear keep it, and changing it does not touch the board.
+   */
+  ruleset: Ruleset;
 
-  constructor(grid: Grid) {
+  constructor(grid: Grid, ruleset: Ruleset = CONWAY_LIFE) {
     this.grid = grid;
+    this.ruleset = ruleset;
   }
 
   get generation(): number {
@@ -27,7 +34,7 @@ export class Simulation {
     if (this._generation === 0) {
       this.snapshot = this.grid.clone();
     }
-    this.grid.copyFrom(step(this.grid));
+    this.grid.copyFrom(step(this.grid, this.ruleset));
     this._generation++;
   }
 

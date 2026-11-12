@@ -69,9 +69,9 @@ Each phase covers one feature and ends with a "Done when" check. Phases are deli
 
 **Milestones:**
 
-- [ ] Ruleset type (birth/survival neighbour counts) and the predefined list as data, with Conway's Life as the default.
-- [ ] Game-logic `step` takes a ruleset instead of hard-coding B3/S23; tests cover each ruleset's birth/survival behaviour.
-- [ ] Ruleset dropdown in the UI; changing it applies the new rules on the next step without clearing or pausing.
+- [x] Ruleset type (birth/survival neighbour counts) and the predefined list as data, with Conway's Life as the default.
+- [x] Game-logic `step` takes a ruleset instead of hard-coding B3/S23; tests cover each ruleset's birth/survival behaviour.
+- [x] Ruleset dropdown in the UI; changing it applies the new rules on the next step without clearing or pausing.
 
 **Done when:** each ruleset can be selected from the dropdown, Conway's Life is selected on load, and the same drawn shape evolves differently under different rulesets.
 
