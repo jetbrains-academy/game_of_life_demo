@@ -56,3 +56,44 @@ Each phase covers one feature and ends with a "Done when" check. Phases are deli
 - [x] UI to pick a pattern and place it on the grid at the cursor, with rotation support if practical.
 
 **Done when:** each preset places correctly and runs as expected.
+
+## M5: Selectable rulesets
+
+**Description:** Let the user switch between well-known life-like rulesets. Conway's Life stays the default. The ruleset is chosen in a dropdown whose options read `Name (B…/S…)`. Switching keeps the current grid and keeps the simulation running, and the new rules apply from the next step.
+
+**Specification:**
+
+- Predefined rulesets: Conway's Life (B3/S23), HighLife (B36/S23), Seeds (B2/S), Day & Night (B3678/S34678), Diamoeba (B35678/S5678), Replicator (B1357/S1357), Annealing (B4678/S35678), Maze (B3/S12345).
+- Conway's Life is selected on load.
+- Changing the ruleset does not clear the grid and does not pause the simulation.
+
+**Milestones:**
+
+- [ ] Ruleset type (birth/survival neighbour counts) and the predefined list as data, with Conway's Life as the default.
+- [ ] Game-logic `step` takes a ruleset instead of hard-coding B3/S23; tests cover each ruleset's birth/survival behaviour.
+- [ ] Ruleset dropdown in the UI; changing it applies the new rules on the next step without clearing or pausing.
+
+**Done when:** each ruleset can be selected from the dropdown, Conway's Life is selected on load, and the same drawn shape evolves differently under different rulesets.
+
+## M6: Ruleset-specific patterns library
+
+**Description:** The patterns sidebar shows only patterns that belong to the selected ruleset. Each ruleset has its own list, and the existing 12 patterns become Conway's list. Patterns for other rulesets are written by hand and verified by simulation under their own rules. Candidates include HighLife's replicator and glider, a Seeds starter pair, and small Maze growers. Rulesets with no verified patterns (for example Annealing) show "No known patterns" instead of an empty list.
+
+**Milestones:**
+
+- [ ] Pattern library keyed by ruleset; existing patterns moved under Conway's Life.
+- [ ] Interesting patterns added for the other rulesets, each with a test that simulates it under its own rules and checks its period/displacement.
+- [ ] Sidebar rebuilds when the ruleset changes, shows a "No known patterns" message when the list is empty, and cancels placement mode if the chosen pattern is not available any more.
+
+**Done when:** switching rulesets changes the pattern list, every listed pattern behaves as described when placed, and rulesets without patterns show the message.
+
+## M7: Randomize
+
+**Description:** Add a Randomize button to help with experiments. It adds random life on top of whatever is already on the grid: each empty cell becomes alive with a probability of 20%, and existing cells are untouched. The probability is a named constant in the config.
+
+**Milestones:**
+
+- [ ] Pure, testable randomize function with an injectable random source; density defined once in `src/config.ts`.
+- [ ] Randomize button in the toolbar next to Clear, using the existing button style.
+
+**Done when:** pressing Randomize adds roughly 20% live cells among the empty ones, keeps existing cells, and works under every ruleset.

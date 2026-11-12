@@ -24,4 +24,5 @@ Guidance for AI agents working in this repository.
 - Save each milestone's plan as `specs/milestone-n.md`, where `n` is the milestone number in `specs/roadmap.md`.
 - Each milestone ends with: `npm run build` passes, the app runs with `npm run dev`, and the milestone's "Done when" check is verified in the browser.
 - Update the checkboxes in `specs/roadmap.md` when a milestone is complete.
+- Treat implemented milestones as history. While a new milestone is being designed or implemented, do not change code, specs, or docs belonging to earlier completed milestones (`specs/milestone-n.md` for completed `n`, and their code), unless the user explicitly asks for it.
 - The user commits changes manually. Do not create branches, commits, or pull requests.
