@@ -8,11 +8,11 @@ Each phase covers one feature and ends with a "Done when" check. Phases are deli
 
 **Milestones:**
 
-- [ ] Vite + TypeScript project scaffold; `npm run dev` and `npm run build` work.
-- [ ] Tailwind CSS set up; app shell uses a dark theme as the only theme (dark background, light text, muted panel borders, glowing cell colors).
-- [ ] All UI controls, panels, and the canvas background use dark-theme tokens defined once in the Tailwind config.
-- [ ] Canvas grid of configurable size, rendered with the alive/dead state.
-- [ ] Mouse drawing: click and drag to toggle cells alive or dead.
+- [x] Vite + TypeScript project scaffold; `npm run dev` and `npm run build` work.
+- [x] Tailwind CSS set up; app shell uses a dark theme as the only theme (dark background, light text, muted panel borders, glowing cell colors).
+- [x] All UI controls, panels, and the canvas background use dark-theme tokens defined once in the Tailwind config.
+- [x] Canvas grid of configurable size, rendered with the alive/dead state.
+- [x] Mouse drawing: click and drag to toggle cells alive or dead.
 
 **Done when:** the grid renders in the browser, and cells can be drawn by hand.
 

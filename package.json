@@ -1,14 +1,18 @@
 {
   "name": "game_of_life",
   "version": "1.0.0",
-  "description": "",
-  "main": "dist/index.js",
+  "description": "Conway's Game of Life in the browser",
   "scripts": {
-    "build": "tsc"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
   },
-  "dependencies": {},
   "devDependencies": {
-    "typescript": "^6.0.3"
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8"
   },
-  "private": true
+  "private": true,
+  "type": "module"
 }

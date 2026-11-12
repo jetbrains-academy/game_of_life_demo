@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+/*
+ * Dark theme tokens: the single source of truth for colors.
+ * Tailwind generates utilities from them (bg-app, text-text-primary, border-panel-border, ...),
+ * and the canvas reads the same values at runtime through CSS custom properties (render/theme.ts).
+ */
+@theme static {
+  --color-app: #05070d;
+  --color-panel: #0c1322;
+  --color-panel-border: #1d2940;
+  --color-text-primary: #e6edf8;
+  --color-text-muted: #7487a6;
+  --color-canvas: #070b14;
+  --color-grid-line: #131c2e;
+  --color-cell-alive: #5ef0ff;
+  --color-cell-glow: #00c8ff;
+}
