@@ -16,11 +16,12 @@ Guidance for AI agents working in this repository.
 - Rendering (`src/render/`) reads state and draws; it never mutates game state.
 - Styling uses Tailwind utility classes and the dark-theme tokens in the Tailwind config; avoid hand-written CSS except for canvas-specific needs.
 - Keep dependencies minimal.
-- The feature plan and milestones live in `specs/roadmap.md`.
+- The feature plan and milestone checklist live in `specs/roadmap.md`. Each milestone's detailed plan lives in `specs/milestone-n.md`.
 
 ## Development workflow
 
 - Work one milestone at a time, in the order listed in `specs/roadmap.md`.
+- Save each milestone's plan as `specs/milestone-n.md`, where `n` is the milestone number in `specs/roadmap.md`.
 - Each milestone ends with: `npm run build` passes, the app runs with `npm run dev`, and the milestone's "Done when" check is verified in the browser.
 - Update the checkboxes in `specs/roadmap.md` when a milestone is complete.
 - The user commits changes manually. Do not create branches, commits, or pull requests.

@@ -38,4 +38,21 @@ export class Grid {
   clear(): void {
     this.cells.fill(0);
   }
+
+  /** Returns an independent copy of this board. */
+  clone(): Grid {
+    const copy = new Grid(this.width, this.height);
+    copy.cells.set(this.cells);
+    return copy;
+  }
+
+  /** Overwrites this board's cells with another board's. Both must have the same size. */
+  copyFrom(source: Grid): void {
+    if (source.width !== this.width || source.height !== this.height) {
+      throw new RangeError(
+        `Cannot copy a ${source.width}x${source.height} grid into a ${this.width}x${this.height} grid`,
+      );
+    }
+    this.cells.set(source.cells);
+  }
 }

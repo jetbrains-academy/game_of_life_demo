@@ -22,9 +22,9 @@ Each phase covers one feature and ends with a "Done when" check. Phases are deli
 
 **Milestones:**
 
-- [ ] Pure game-logic module (`step(grid) -> grid`) with Conway's rules, tested in isolation.
-- [ ] Controls: start, pause, step one generation, reset/clear, speed slider.
-- [ ] Generation counter shown in the UI.
+- [x] Pure game-logic module (`step(grid) -> grid`) with Conway's rules, tested in isolation.
+- [x] Controls: start, pause, step one generation, reset/clear, speed slider.
+- [x] Generation counter shown in the UI.
 
 **Done when:** a glider moves correctly across the grid, and all controls work.
 

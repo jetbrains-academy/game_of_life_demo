@@ -1,3 +1,8 @@
 /** Board size in cells. Change these to resize the playfield. */
 export const GRID_COLUMNS = 80;
 export const GRID_ROWS = 50;
+
+/** Simulation speed range and starting value, in generations per second. */
+export const SPEED_MIN = 1;
+export const SPEED_MAX = 30;
+export const SPEED_DEFAULT = 10;

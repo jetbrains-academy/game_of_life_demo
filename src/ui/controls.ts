@@ -1,0 +1,114 @@
+import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN } from '../config';
+import type { Simulation } from '../core/simulation';
+
+/** The DOM elements the simulation controls read and update. */
+export interface ControlElements {
+  toggleRun: HTMLButtonElement;
+  step: HTMLButtonElement;
+  reset: HTMLButtonElement;
+  clear: HTMLButtonElement;
+  speed: HTMLInputElement;
+  speedLabel: HTMLElement;
+  generation: HTMLElement;
+}
+
+/** Looks up the simulation controls in index.html. Throws if any are missing. */
+export function queryControls(): ControlElements {
+  return {
+    toggleRun: required('toggle-run', HTMLButtonElement),
+    step: required('step', HTMLButtonElement),
+    reset: required('reset', HTMLButtonElement),
+    clear: required('clear', HTMLButtonElement),
+    speed: required('speed', HTMLInputElement),
+    speedLabel: required('speed-label', HTMLElement),
+    generation: required('generation', HTMLElement),
+  };
+}
+
+function required<T extends HTMLElement>(id: string, expected: { new (): T }): T {
+  const element = document.getElementById(id);
+  if (!(element instanceof expected)) throw new Error(`index.html is missing #${id}`);
+  return element;
+}
+
+/**
+ * Wires the toolbar to the simulation. Owns the run state and the timer, and
+ * calls `onChange` after every change so the canvas can redraw.
+ */
+export function attachControls(
+  elements: ControlElements,
+  simulation: Simulation,
+  onChange: () => void,
+): void {
+  let running = false;
+  let timerId: number | null = null;
+
+  elements.speed.min = String(SPEED_MIN);
+  elements.speed.max = String(SPEED_MAX);
+  elements.speed.value = String(SPEED_DEFAULT);
+
+  const stopTimer = (): void => {
+    if (timerId === null) return;
+    window.clearInterval(timerId);
+    timerId = null;
+  };
+
+  // Restarting on every speed change keeps the timer period in step with the slider.
+  const startTimer = (): void => {
+    stopTimer();
+    const period = 1000 / Number(elements.speed.value);
+    timerId = window.setInterval(() => {
+      simulation.advance();
+      refresh();
+    }, period);
+  };
+
+  const start = (): void => {
+    running = true;
+    startTimer();
+  };
+
+  const stop = (): void => {
+    running = false;
+    stopTimer();
+  };
+
+  const refresh = (): void => {
+    elements.toggleRun.textContent = running ? 'Pause' : 'Start';
+    elements.step.disabled = running;
+    elements.reset.disabled = simulation.generation === 0;
+    elements.generation.textContent = String(simulation.generation);
+    elements.speedLabel.textContent = `${elements.speed.value} gen/s`;
+    onChange();
+  };
+
+  elements.toggleRun.addEventListener('click', () => {
+    if (running) stop();
+    else start();
+    refresh();
+  });
+
+  elements.step.addEventListener('click', () => {
+    simulation.advance();
+    refresh();
+  });
+
+  elements.reset.addEventListener('click', () => {
+    stop();
+    simulation.reset();
+    refresh();
+  });
+
+  elements.clear.addEventListener('click', () => {
+    stop();
+    simulation.clear();
+    refresh();
+  });
+
+  elements.speed.addEventListener('input', () => {
+    if (running) startTimer();
+    refresh();
+  });
+
+  refresh();
+}
