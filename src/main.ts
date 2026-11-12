@@ -15,20 +15,24 @@ function start(): void {
 
   const simulation = new Simulation(new Grid(GRID_COLUMNS, GRID_ROWS));
   const renderer = new GridRenderer(canvas, simulation.grid);
+  const controls = queryControls();
 
   // Coalesce repeated changes (pointer events, resizes, generations) into one frame.
+  // While colors are still easing, keep requesting frames until they settle.
   let frameRequested = false;
+  const renderFrame = (now: number): void => {
+    frameRequested = false;
+    const periodMs = 1000 / Number(controls.speed.value);
+    if (renderer.render(simulation.generation, periodMs, now)) requestRender();
+  };
   const requestRender = (): void => {
     if (frameRequested) return;
     frameRequested = true;
-    requestAnimationFrame(() => {
-      frameRequested = false;
-      renderer.render();
-    });
+    requestAnimationFrame(renderFrame);
   };
 
   attachPainting(canvas, simulation.grid, renderer, requestRender);
-  attachControls(queryControls(), simulation, requestRender);
+  attachControls(controls, simulation, requestRender);
   // Fires once on start and again whenever the container changes size.
   new ResizeObserver(() => {
     renderer.resize();

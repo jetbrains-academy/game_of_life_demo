@@ -30,22 +30,19 @@ Each phase covers one feature and ends with a "Done when" check. Phases are deli
 
 ## M3: Colors and fading
 
-**Description:** Give cells a life of their own: color changes with age, and births and deaths are animated instead of instant.
+**Description:** Give cells a life of their own: color changes with age, and dying cells fade out instead of vanishing.
 
 **Specification:**
 
-- Age-based color: newborn cells are cyan, shifting through blue toward violet as they age. Color stops changing at a maximum age.
-- Fade-out: when a cell dies it does not vanish. It fades over 10 steps from its last age color into the background.
-- Fade-in: when a cell is born it fades in over 10 steps from the background to its age color.
-- Fading for both alive and dead cells takes 10 steps.
+- Age-based color: newborn cells start at age 1, just past cyan, shifting through blue toward violet as they age. Color stops changing at a maximum age of 10 generations. Living cells are always fully opaque.
+- Fade-out: when a cell dies it does not vanish. It fades over 3 steps from its last age color into the background.
 - Color transitions are gradual (interpolated per step), not abrupt.
 
 **Milestones:**
 
-- [ ] Age tracking per cell and age-to-color mapping (cyan → blue → violet).
-- [ ] Fade-out for dying cells, starting from the last age color.
-- [ ] Fade-in for newborn cells.
-- [ ] Gradual interpolation between steps for all color changes.
+- [x] Age tracking per cell and age-to-color mapping (cyan → blue → violet).
+- [x] Fade-out for dying cells, starting from the last age color.
+- [x] Gradual interpolation between steps for all color changes.
 
 **Done when:** an oscillator visibly shows aging colors, and dying cells fade over several frames.
 

@@ -1,4 +1,5 @@
 import { Grid } from './grid';
+import { nextState } from './lifecycle';
 
 /** Smallest board side for which wrap-around neighbours are all distinct cells. */
 const MIN_TORUS_SIDE = 3;
@@ -21,7 +22,8 @@ export function step(grid: Grid): Grid {
       const neighbours = countLiveNeighbours(grid, x, y);
       const alive = grid.isAlive(x, y);
       // Birth on exactly 3; survival on 2 or 3; everything else is dead.
-      next.setAlive(x, y, neighbours === 3 || (alive && neighbours === 2));
+      const aliveNext = neighbours === 3 || (alive && neighbours === 2);
+      next.setState(x, y, nextState(grid.stateAt(x, y), aliveNext));
     }
   }
   return next;

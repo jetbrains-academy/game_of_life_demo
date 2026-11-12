@@ -14,5 +14,6 @@
   --color-canvas: #070b14;
   --color-grid-line: #131c2e;
   --color-cell-alive: #5ef0ff;
-  --color-cell-glow: #00c8ff;
+  --color-cell-blue: #3d7bff;
+  --color-cell-violet: #9b5cff;
 }

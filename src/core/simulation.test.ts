@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Grid } from './grid';
+import { NEWBORN_AGE } from './lifecycle';
 import { Simulation } from './simulation';
 import { GLIDER, boardToRows, placeRows } from './testing';
 
@@ -102,5 +103,30 @@ describe('Simulation', () => {
 
       expect(boardToRows(sim.grid).join('')).not.toMatch(/#/);
     });
+  });
+});
+
+describe('Simulation lifecycle', () => {
+  it('advance keeps ageing the cells that survive', () => {
+    const block = new Grid(6, 6);
+    placeRows(block, ['##', '##'], 2, 2);
+    const sim = new Simulation(block);
+
+    sim.advance();
+    sim.advance();
+
+    expect(sim.grid.ageOf(2, 2)).toBe(NEWBORN_AGE + 2);
+  });
+
+  it('reset restores the lifecycle from the snapshot', () => {
+    const block = new Grid(6, 6);
+    placeRows(block, ['##', '##'], 2, 2);
+    const sim = new Simulation(block);
+
+    sim.advance();
+    sim.advance();
+    sim.reset();
+
+    expect(sim.grid.ageOf(2, 2)).toBe(NEWBORN_AGE);
   });
 });

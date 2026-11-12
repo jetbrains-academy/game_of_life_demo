@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Grid } from './grid';
+import { NEWBORN_AGE } from './lifecycle';
 import { step } from './rules';
 import { GLIDER, boardToRows, placeRows } from './testing';
 
@@ -91,5 +92,34 @@ describe('step', () => {
     { width: 1, height: 1 },
   ])('throws for a $width x $height board', ({ width, height }) => {
     expect(() => step(new Grid(width, height))).toThrow(RangeError);
+  });
+});
+
+describe('step lifecycle', () => {
+  it('ages a surviving cell', () => {
+    const block = board(4, 4, ['##', '##']);
+    const once = step(block);
+    expect(once.ageOf(0, 0)).toBe(NEWBORN_AGE + 1);
+    expect(step(once).ageOf(0, 0)).toBe(NEWBORN_AGE + 2);
+  });
+
+  it('starts a fade-out for a cell that dies, keeping its last age', () => {
+    // A lone cell dies of underpopulation, so it is alive at age 0 and then dead.
+    const lone = new Grid(5, 5);
+    lone.setAlive(2, 2, true);
+    const dead = step(lone);
+
+    expect(dead.isAlive(2, 2)).toBe(false);
+    expect(dead.stateAt(2, 2)).toEqual({ alive: false, age: NEWBORN_AGE, fadeOut: 1 });
+    expect(dead.visibleAlpha(2, 2)).toBeGreaterThan(0);
+  });
+
+  it('gives a newborn cell NEWBORN_AGE with full opacity, not a fade-in', () => {
+    const blinker = board(5, 5, ['###'], 1, 2);
+    const vertical = step(blinker);
+
+    expect(vertical.isAlive(2, 1)).toBe(true);
+    expect(vertical.ageOf(2, 1)).toBe(NEWBORN_AGE);
+    expect(vertical.visibleAlpha(2, 1)).toBe(1);
   });
 });
